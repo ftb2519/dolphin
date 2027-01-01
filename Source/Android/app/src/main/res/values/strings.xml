@@ -88,6 +88,7 @@
     <string name="dsu_server_port">Server Port</string>
     <string name="dsu_invalid_server_fields">Description and address are required and cannot contain \':\' or \';\'.</string>
     <string name="dsu_invalid_port">Enter a port between 0 and 65535.</string>
+    <string name="dsu_local_network_permission_denied">Local network permission is required for DSU. Grant it in system settings to connect.</string>
     <string name="dsu_client_description">The DSU protocol enables the use of input and motion data from compatible sources, like PlayStation, Nintendo Switch and Steam controllers.\n\nFor setup instructions, refer to https://wiki.dolphin-emu.org/index.php?title=DSU_Client</string>
 
     <!-- General Preference Fragment -->

@@ -2,12 +2,18 @@
 
 package org.dolphinemu.dolphinemu.features.settings.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.dolphinemu.dolphinemu.R
@@ -22,6 +28,18 @@ class DsuClientSettingsDialogFragment : DialogFragment() {
     private val settings = DsuClientSettings()
     private var servers = listOf<DsuServer>()
     private var selectedServer = -1
+    private var updatingEnabledState = false
+    private val localNetworkPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (!isAdded || _binding == null) return@registerForActivityResult
+        setEnabledChecked(granted && settings.isEnabled())
+        if (!granted) {
+            Toast.makeText(
+                requireContext(), R.string.dsu_local_network_permission_denied, Toast.LENGTH_LONG
+            ).show()
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -34,8 +52,14 @@ class DsuClientSettingsDialogFragment : DialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         dialog?.setTitle(R.string.dsu_client)
-        binding.dsuEnabled.isChecked = settings.isEnabled()
+        setEnabledChecked(hasLocalNetworkPermission() && settings.isEnabled())
         binding.dsuEnabled.setOnCheckedChangeListener { _, checked ->
+            if (updatingEnabledState) return@setOnCheckedChangeListener
+            if (checked && !hasLocalNetworkPermission()) {
+                setEnabledChecked(false)
+                requestLocalNetworkPermission()
+                return@setOnCheckedChangeListener
+            }
             if (checked != settings.isEnabled()) settings.setEnabled(checked)
         }
         binding.dsuServerList.setOnItemClickListener { _, _, position, _ ->
@@ -52,6 +76,31 @@ class DsuClientSettingsDialogFragment : DialogFragment() {
         }
         binding.dsuClose.setOnClickListener { dismiss() }
         refreshServers()
+        requestLocalNetworkPermissionIfNeeded()
+    }
+
+    private fun hasLocalNetworkPermission(): Boolean {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.CINNAMON_BUN ||
+            ContextCompat.checkSelfPermission(
+                requireContext(), Manifest.permission.ACCESS_LOCAL_NETWORK
+            ) == PackageManager.PERMISSION_GRANTED
+    }
+
+    private fun requestLocalNetworkPermissionIfNeeded() {
+        if (!hasLocalNetworkPermission()) {
+            setEnabledChecked(false)
+            requestLocalNetworkPermission()
+        }
+    }
+
+    private fun requestLocalNetworkPermission() {
+        localNetworkPermissionLauncher.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
+    }
+
+    private fun setEnabledChecked(checked: Boolean) {
+        updatingEnabledState = true
+        binding.dsuEnabled.isChecked = checked
+        updatingEnabledState = false
     }
 
     private fun refreshServers() {
