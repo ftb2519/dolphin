@@ -243,13 +243,6 @@ void Run()
 
   while (!s_stop_requested.IsSet())
   {
-    if (!ShouldPoll())
-    {
-      was_polling = false;
-      s_wakeup.Wait();
-      continue;
-    }
-
     s_wakeup.WaitFor(std::chrono::milliseconds(POLL_INTERVAL_MS));
 
     if (s_stop_requested.IsSet())
@@ -259,6 +252,12 @@ void Run()
     g_controller_interface.UpdateInput();
 
     ControlReference::SetInputGate(true);
+
+    if (!ShouldPoll())
+    {
+      was_polling = false;
+      continue;
+    }
 
     // These two cover disjoint sets of groups, see HotkeyManager::GetInput.
     // Skipping either one leaves half the groups reading as unpressed.
