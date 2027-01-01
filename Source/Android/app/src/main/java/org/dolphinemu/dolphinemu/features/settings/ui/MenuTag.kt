@@ -28,6 +28,7 @@ enum class MenuTag {
     GCPAD_TYPE("gc_pad_type"),
     HOTKEYS("hotkeys"),
     DSU_CLIENT("dsu_client"),
+    BLUETOOTH_DSU_CLIENT("bluetooth_dsu_client"),
     WIIMOTE("wiimote"),
     WIIMOTE_EXTENSION("wiimote_extension"),
     GCPAD_1("gcpad", 0),

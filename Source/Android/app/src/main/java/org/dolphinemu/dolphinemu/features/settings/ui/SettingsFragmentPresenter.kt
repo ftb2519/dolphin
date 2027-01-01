@@ -359,6 +359,7 @@ class SettingsFragmentPresenter(
         if (gameId.isNullOrEmpty()) {
             sl.add(SubmenuSetting(context, R.string.hotkey_settings, MenuTag.HOTKEYS))
             sl.add(SubmenuSetting(context, R.string.alternate_input_sources, MenuTag.DSU_CLIENT))
+            sl.add(SubmenuSetting(context, R.string.bluetooth_dsu_client, MenuTag.BLUETOOTH_DSU_CLIENT))
         }
 
         sl.add(HeaderSetting(context, R.string.setting_clear_info, 0))

@@ -227,6 +227,11 @@ class SettingsFragment : Fragment(), SettingsFragmentView {
             return
         }
 
+        if (menuKey == MenuTag.BLUETOOTH_DSU_CLIENT) {
+            showDialogFragment(BluetoothDsuSettingsDialogFragment())
+            return
+        }
+
         if (menuKey == MenuTag.GPU_DRIVERS) {
             showGpuDriverDialog()
             return

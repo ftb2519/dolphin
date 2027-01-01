@@ -90,6 +90,18 @@
     <string name="dsu_invalid_port">Enter a port between 0 and 65535.</string>
     <string name="dsu_local_network_permission_denied">Local network permission is required for DSU. Grant it in system settings to connect.</string>
     <string name="dsu_client_description">The DSU protocol enables the use of input and motion data from compatible sources, like PlayStation, Nintendo Switch and Steam controllers.\n\nFor setup instructions, refer to https://wiki.dolphin-emu.org/index.php?title=DSU_Client</string>
+    <string name="bluetooth_dsu_client">Bluetooth DSU</string>
+    <string name="bluetooth_dsu_enable">Enable Bluetooth DSU</string>
+    <string name="bluetooth_dsu_pair_first">Enable Bluetooth DSU on WiiMoteDSU, then pair both devices in Android Bluetooth settings.</string>
+    <string name="bluetooth_dsu_pair">Pair devices</string>
+    <string name="bluetooth_dsu_no_devices">No paired devices found. Enable Bluetooth DSU on WiiMoteDSU and pair it first.</string>
+    <string name="bluetooth_dsu_permission_denied">Bluetooth permission is required for DSU over Bluetooth.</string>
+    <string name="bluetooth_dsu_select_device">Select a paired device first.</string>
+    <string name="bluetooth_dsu_status_off">Off</string>
+    <string name="bluetooth_dsu_status_connecting">Connecting…</string>
+    <string name="bluetooth_dsu_status_connected">Connected</string>
+    <string name="bluetooth_dsu_status_disconnected">Disconnected; reconnecting…</string>
+    <string name="bluetooth_dsu_status_error">Bluetooth error</string>
 
     <!-- General Preference Fragment -->
     <string name="general_submenu">General</string>
