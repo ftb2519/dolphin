@@ -530,6 +530,7 @@ JNIEXPORT void JNICALL Java_org_dolphinemu_dolphinemu_NativeLibrary_Initialize(J
   UICommon::InitControllers(WindowSystemInfo(WindowSystemType::Android, nullptr, nullptr, nullptr));
 
   AchievementManager::GetInstance().Init(nullptr);
+  HotkeyScheduler::Start();
 }
 
 JNIEXPORT void JNICALL Java_org_dolphinemu_dolphinemu_NativeLibrary_ReportStartToAnalytics(JNIEnv*,
@@ -585,15 +586,13 @@ static void Run(JNIEnv* env, std::unique_ptr<BootParameters>&& boot, bool riivol
   s_need_nonblocking_alert_msg = false;
   surface_guard.unlock();
 
-  HotkeyScheduler::Start();
-
   while (Core::IsRunning(Core::System::GetInstance()))
   {
     s_update_main_frame_event.Wait();
     Core::HostDispatchJobs(Core::System::GetInstance());
   }
 
-  HotkeyScheduler::Stop();
+  Core::SetIsThrottlerTempDisabled(false);
 
   s_game_metadata_is_valid = false;
   Core::Shutdown(Core::System::GetInstance());
