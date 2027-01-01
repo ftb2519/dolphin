@@ -228,7 +228,7 @@ object BluetoothDsuClient {
             if (isCurrent(currentGeneration)) {
                 postStatus("disconnected")
                 try {
-                    Thread.sleep(RECONNECT_DELAY_MS)
+                    Thread.sleep(RECONNECT_DELAY_MS.toLong())
                 } catch (_: InterruptedException) {
                     Thread.currentThread().interrupt()
                     break
