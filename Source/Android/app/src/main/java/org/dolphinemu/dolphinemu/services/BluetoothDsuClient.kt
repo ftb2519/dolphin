@@ -72,6 +72,7 @@ object BluetoothDsuClient {
     private var lastPadDataEndpoint: InetSocketAddress? = null
 
     private val padDataEndpoints = ConcurrentHashMap<Int, InetSocketAddress>()
+    private val allPadsEndpoints = ConcurrentHashMap<InetSocketAddress, Boolean>()
     private val writeLock = Any()
 
     @Volatile
@@ -186,6 +187,7 @@ object BluetoothDsuClient {
         lastClientEndpoint = null
         lastPadDataEndpoint = null
         padDataEndpoints.clear()
+        allPadsEndpoints.clear()
         postStatus("off")
     }
 
@@ -263,8 +265,13 @@ object BluetoothDsuClient {
             when (messageType(data)) {
                 TYPE_PORTS -> listPortsEndpoint = sender
                 TYPE_DATA -> {
+                    val flags = if (data.size > 20) data[20].toInt() and 0xFF else 0
                     val padId = if (data.size > 21) data[21].toInt() and 0xFF else 0
-                    padDataEndpoints[padId] = sender
+                    if (flags == 0) {
+                        allPadsEndpoints[sender] = true
+                    } else {
+                        padDataEndpoints[padId] = sender
+                    }
                     lastPadDataEndpoint = sender
                 }
                 TYPE_VERSION -> versionEndpoint = sender
@@ -288,15 +295,26 @@ object BluetoothDsuClient {
     }
 
     private fun sendToClient(packet: ByteArray) {
-        val endpoint = when (messageType(packet)) {
-            TYPE_PORTS -> listPortsEndpoint
+        when (messageType(packet)) {
+            TYPE_PORTS -> sendToEndpoint(packet, listPortsEndpoint ?: lastClientEndpoint)
             TYPE_DATA -> {
                 val padId = if (packet.size > 20) packet[20].toInt() and 0xFF else -1
-                padDataEndpoints[padId] ?: lastPadDataEndpoint
+                val endpoint = padDataEndpoints[padId]
+                if (endpoint != null) {
+                    sendToEndpoint(packet, endpoint)
+                } else if (allPadsEndpoints.isNotEmpty()) {
+                    allPadsEndpoints.keys.forEach { sendToEndpoint(packet, it) }
+                } else {
+                    sendToEndpoint(packet, lastPadDataEndpoint ?: lastClientEndpoint)
+                }
             }
-            TYPE_VERSION -> versionEndpoint
-            else -> null
-        } ?: lastClientEndpoint ?: return
+            TYPE_VERSION -> sendToEndpoint(packet, versionEndpoint ?: lastClientEndpoint)
+            else -> sendToEndpoint(packet, lastClientEndpoint)
+        }
+    }
+
+    private fun sendToEndpoint(packet: ByteArray, endpoint: InetSocketAddress?) {
+        if (endpoint == null) return
         val udp = udpSocket ?: return
         udp.send(DatagramPacket(packet, packet.size, endpoint.address, endpoint.port))
     }
