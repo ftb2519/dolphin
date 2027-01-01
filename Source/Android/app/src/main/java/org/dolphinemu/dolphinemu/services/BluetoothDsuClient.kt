@@ -278,7 +278,8 @@ object BluetoothDsuClient {
         if (!socket.isConnected) return
         try {
             writePacket(socket.outputStream, packet)
-        } catch (_: IOException) {
+        } catch (e: IOException) {
+            Log.w(TAG, "Failed to forward DSU packet over Bluetooth", e)
             try {
                 socket.close()
             } catch (_: IOException) {
