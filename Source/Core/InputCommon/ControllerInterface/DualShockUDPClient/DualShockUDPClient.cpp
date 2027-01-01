@@ -629,8 +629,8 @@ Core::DeviceRemoval Device::UpdateInput()
 
     Proto::Message<Proto::MessageType::PadDataRequest> msg(m_client_uid);
     auto& data_req = msg.m_message;
-    data_req.register_flags = Proto::RegisterFlags::AllPads;
-    data_req.pad_id_to_register = 0;
+    data_req.register_flags = Proto::RegisterFlags::PadID;
+    data_req.pad_id_to_register = m_index;
     msg.Finish();
     if (m_socket.send(&data_req, sizeof(data_req), sf::IpAddress::resolve(m_server_address).value(),
                       m_server_port) != sf::Socket::Status::Done)
@@ -649,9 +649,6 @@ Core::DeviceRemoval Device::UpdateInput()
   {
     if (auto pad_data = msg.CheckAndCastTo<Proto::MessageType::PadDataResponse>())
     {
-      if (pad_data->pad_id != m_index)
-        continue;
-
       m_pad_data = *pad_data;
 
       // Update touch pad relative coordinates
