@@ -126,6 +126,14 @@ class DsuClientSettingsDialogFragment : DialogFragment() {
         return value.isNotEmpty() && !value.contains(':') && !value.contains(';')
     }
 
+    override fun onStart() {
+        super.onStart()
+        dialog?.window?.setLayout(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
