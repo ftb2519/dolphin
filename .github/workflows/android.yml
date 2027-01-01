@@ -35,7 +35,7 @@ jobs:
           packages: ''
       - name: Install Android SDK packages
         run: |
-          sdkmanager "platform-tools" "platforms;android-37" "build-tools;36.0.0" "ndk;30.0.15729638" "cmake;3.25.0"
+          sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "ndk;30.0.15729638" "cmake;3.25.0"
       - name: Build debug APK
         working-directory: Source/Android
         run: ./gradlew --no-daemon assembleDebug --stacktrace
