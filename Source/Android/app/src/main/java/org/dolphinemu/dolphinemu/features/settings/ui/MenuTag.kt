@@ -27,6 +27,7 @@ enum class MenuTag {
     ADVANCED_GRAPHICS("advanced_graphics"),
     GCPAD_TYPE("gc_pad_type"),
     HOTKEYS("hotkeys"),
+    DSU_CLIENT("dsu_client"),
     WIIMOTE("wiimote"),
     WIIMOTE_EXTENSION("wiimote_extension"),
     GCPAD_1("gcpad", 0),

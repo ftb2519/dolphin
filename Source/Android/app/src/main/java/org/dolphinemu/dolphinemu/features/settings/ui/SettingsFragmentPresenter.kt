@@ -358,6 +358,7 @@ class SettingsFragmentPresenter(
         // Hotkeys live in Hotkeys.ini and are global, so there is nothing to edit per game.
         if (gameId.isNullOrEmpty()) {
             sl.add(SubmenuSetting(context, R.string.hotkey_settings, MenuTag.HOTKEYS))
+            sl.add(SubmenuSetting(context, R.string.alternate_input_sources, MenuTag.DSU_CLIENT))
         }
 
         sl.add(HeaderSetting(context, R.string.setting_clear_info, 0))

@@ -222,6 +222,11 @@ class SettingsFragment : Fragment(), SettingsFragmentView {
     }
 
     override fun loadSubMenu(menuKey: MenuTag) {
+        if (menuKey == MenuTag.DSU_CLIENT) {
+            showDialogFragment(DsuClientSettingsDialogFragment())
+            return
+        }
+
         if (menuKey == MenuTag.GPU_DRIVERS) {
             showGpuDriverDialog()
             return
